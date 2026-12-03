@@ -1,4 +1,5 @@
-﻿using Zxcvbn;
+﻿//This using isn't used in this file: you can remove it
+using Zxcvbn;
 using entiti;
 using repository;
 namespace service
@@ -20,6 +21,7 @@ namespace service
             return await userData.CreateUser(user);
         }
 
+        //The assignment asks to write a log message with ILogger when a user logs in: receive ILogger<UserService> in the constructor and call it here
         public async Task<User> LoginUser(User logUser)
         {
             return await userData.LoginUser(logUser);
