@@ -1,6 +1,11 @@
-@"
-.vs/
+# Build output
 bin/
 obj/
+
+# Visual Studio / IDE
+.vs/
 *.user
-"@ | Out-File -FilePath .gitignore -Encoding utf8
+*.suo
+
+# Claude Code personal settings
+.claude/settings.local.json
