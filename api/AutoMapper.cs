@@ -14,9 +14,11 @@ namespace api
             CreateMap<OrderItem, DtoOrderItemForOrder>().ReverseMap();
             CreateMap<OrderItem, DtoOrderItemPresentation>();
             CreateMap<Product, DtoProductPresentation>();
-            CreateMap<User, DtoUserById>().ReverseMap();
-            CreateMap<User, DtoLoginUser>().ReverseMap();
-            CreateMap<DtoUser, User>().ReverseMap();
+            CreateMap<User, DtoUser>();
+            CreateMap<User, DtoUserPresentation>();
+            CreateMap<DtoUserForCreate, User>();
+            CreateMap<DtoUserForUpdate, User>();
+            CreateMap<DtoLoginUser, User>();
         }
     }
 }

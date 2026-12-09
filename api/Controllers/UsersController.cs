@@ -19,53 +19,47 @@ namespace Controllers
             this.passwordService = passwordService;
         }
 
-        // GET api/<UsersController>/5
         [HttpGet("{id}")]
-        public async Task<ActionResult<DtoUserById>> Get(int id)
+        public async Task<ActionResult<DtoUserPresentation>> Get(int id)
         {
             User user = await userService.GetUsersById(id);
-            DtoUserById dtoUser = mapper.Map<User, DtoUserById>(user);
-            if (dtoUser != null)
-            {
-                return Ok(dtoUser);
-            }
-            return NotFound();
+            if (user == null)
+                return NotFound();
+            return Ok(mapper.Map<User, DtoUserPresentation>(user));
         }
 
-        // POST api/<UsersController>
         [HttpPost]
-        public async Task<ActionResult<DtoUserById>> Post([FromBody] DtoUserById dtoUser)
+        public async Task<ActionResult<DtoUserPresentation>> Post([FromBody] DtoUserForCreate dtoUser)
         {
-            User user = mapper.Map<DtoUserById, User>(dtoUser);
+            User user = mapper.Map<DtoUserForCreate, User>(dtoUser);
             int passwordScore = await passwordService.CheckPassword(user.Password);
             if (passwordScore < 3)
                 return BadRequest("the password is not strong enough");
-            User createUser = await userService.CreateUser(user);
-            DtoUserById dtoUserById = mapper.Map<User, DtoUserById>(createUser);
-            return CreatedAtAction(nameof(Get), new { id = createUser.Id }, dtoUserById);
+            User createdUser = await userService.CreateUser(user);
+            DtoUserPresentation dtoUserPresentation = mapper.Map<User, DtoUserPresentation>(createdUser);
+            return CreatedAtAction(nameof(Get), new { id = createdUser.Id }, dtoUserPresentation);
         }
+
         [HttpPost("login")]
-        public async Task<ActionResult<DtoUser>> Post([FromBody] DtoLoginUser dtoLoginUser)
+        public async Task<ActionResult<DtoUserPresentation>> Post([FromBody] DtoLoginUser dtoLoginUser)
         {
             User logUser = mapper.Map<DtoLoginUser, User>(dtoLoginUser);
             User user = await userService.LoginUser(logUser);
-            DtoUser dtoLogin = mapper.Map<User, DtoUser>(user);
-            if (user != null)
-            {
-                return Ok(dtoLogin);
-            }
-            return NoContent();
+            if (user == null)
+                return NoContent();
+            return Ok(mapper.Map<User, DtoUserPresentation>(user));
         }
 
         [HttpPut("{id}")]
-        public async Task<ActionResult> Put(int id, [FromBody] DtoUserById dtoUser)
+        public async Task<ActionResult> Put(int id, [FromBody] DtoUserForUpdate dtoUser)
         {
-            User user = mapper.Map<DtoUser, User>(dtoUser);
+            User user = mapper.Map<DtoUserForUpdate, User>(dtoUser);
+            user.Id = id;
             int passwordScore = await passwordService.CheckPassword(user.Password);
             if (passwordScore < 3)
                 return BadRequest("the password is not strong enough");
             await userService.ChangeUser(user);
-            return Ok();
+            return NoContent();
         }
     }
 }
