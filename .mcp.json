@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "dab": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", 
+               "dotenv-cli", "-e",
+               ".env", "--",
+               "C:/Users/Tamar/.dotnet/tools/dab.cmd",
+               "start", "--mcp-stdio", "--config",
+                "dab-config.json"]
+    }
+  }
+}

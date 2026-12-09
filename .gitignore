@@ -9,3 +9,6 @@ obj/
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# Local secrets (the template .env.example is committed)
+.env

@@ -3,18 +3,69 @@
   "permissions": {
     "allow": [
       "Bash(dotnet build *)",
+      "Bash(dotnet build)",
       "Bash(dotnet restore *)",
+      "Bash(dotnet clean *)",
       "Bash(dotnet run *)",
+      "Bash(dotnet test *)",
+      "Bash(dotnet format *)",
       "Bash(dotnet --info)",
+      "Bash(dotnet --version)",
       "Bash(dotnet list *)",
       "Bash(git status *)",
+      "Bash(git status)",
       "Bash(git diff *)",
+      "Bash(git diff)",
       "Bash(git log *)",
-      "Bash(git show *)"
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git branch)",
+      "mcp__dab__describe_entities",
+      "mcp__dab__read_records",
+      "mcp__dab__aggregate_records"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git checkout *)",
+      "Bash(git reset *)",
+      "Bash(git rebase *)",
+      "Bash(git merge *)",
+      "Bash(dotnet add *)",
+      "Bash(dotnet remove *)",
+      "Bash(npm install *)",
+      "Edit(**/my_shopContext.cs)",
+      "Edit(**/nlog.config)",
+      "Edit(**/appsettings*.json)"
     ],
     "deny": [
       "Bash(dotnet ef database drop *)",
-      "Bash(git push --force *)"
+      "Bash(dotnet ef database update *)",
+      "Bash(dotnet ef migrations remove *)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git clean *)",
+      "Bash(git reset --hard *)",
+      "Bash(rm -rf *)",
+      "Bash(Remove-Item * -Recurse *)",
+      "Edit(**/.vs/**)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Edit(**/.env)",
+      "Edit(**/.env.*)",
+      "Write(**/.env)",
+      "Write(**/.env.*)",
+      "Edit(**/dab-config*.json)",
+      "Write(**/dab-config*.json)",
+      "Edit(**/.mcp.json)",
+      "Write(**/.mcp.json)",
+      "Edit(**/.claude/settings*.json)",
+      "Write(**/.claude/settings*.json)",
+      "mcp__dab__create_record",
+      "mcp__dab__update_record",
+      "mcp__dab__delete_record",
+      "mcp__dab__execute_entity"
     ]
-  }
+  },
+  "enabledMcpjsonServers": ["dab"]
 }

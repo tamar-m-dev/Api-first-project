@@ -4,22 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Solution file is `api.slnx` (new XML solution format). All projects target **.NET 10**.
+The solution file is `api.slnx`, which uses the new XML solution format. All projects target **.NET 10**.
 
 ```bash
-dotnet build api.slnx                       # build everything
-dotnet run --project api                    # run the web API (http://localhost:5000, https://localhost:7280 with --launch-profile https)
+dotnet build api.slnx          # build all projects
+dotnet run --project api       # run the API on http://localhost:5000
+dotnet run --project api --launch-profile https   # also serves https://localhost:7280
 ```
 
-There is no test project in the solution yet.
+The solution has no test project yet.
 
-The API needs a SQL Server database `my_shop`; the connection string `DefaultConnection` is in `api/appsettings.json` (points at a local machine name with Integrated Security, so adjust it on other machines). There are no EF migrations: the schema lives in the database and the context was reverse-engineered with **EF Core Power Tools** (`repository/efpt.config.json`).
+In Development, Swagger UI is at `/swagger` and the OpenAPI document is at `/openapi/v1.json`. The launch profiles open `home.html` from `wwwroot`.
 
-In Development, Swagger UI is at `/swagger` and the OpenAPI document at `/openapi/v1.json`. The launch profiles open `home.html` from `wwwroot`.
+### Database
+
+- The API needs a SQL Server database named `my_shop`. The connection string `DefaultConnection` in `api/appsettings.json` points at a machine name and uses Integrated Security, so it has to be changed on any other computer.
+- There are **no EF migrations**. The schema lives in the database, and the DbContext was reverse-engineered with EF Core Power Tools (`repository/efpt.config.json`). A schema change has to be made in SQL Server by hand.
+- `.mcp.json` runs **Data API Builder (DAB)** as an MCP server (`dab`), configured in `dab-config.json`. It exposes `User` (the `password` column is excluded), `Product`, `Category`, `Order` and `OrderItem`, all **read-only**, and the create, update and delete tools are turned off. **Use DAB only to read data. Every change to data goes through the API's controllers** (HTTP requests to the running app), so validation and business rules are applied. Field names in DAB are the database column names (lowercase, e.g. `id`, `password`), not the C# property names. New entities need an MCP reconnect (`/mcp`) to show up. To expose another table, use `dab add <Entity> --source dbo.<table> --permissions "anonymous:read"`, then run `dab validate`.
+- The DAB connection string comes from `DAB_CONNECTION_STRING` in `.env` (`@env(...)` in `dab-config.json`). `.env` is git-ignored, Claude is denied from reading it, and `.env.example` is the template to copy.
 
 ## Architecture
 
-Layered ASP.NET Core Web API (controllers, not minimal APIs). Project references flow one way:
+This is a layered ASP.NET Core Web API built with controllers, not minimal APIs. Project references go in one direction only:
 
 ```
 api ──► service ──► repository ──► entiti
@@ -27,27 +33,38 @@ api ──► service ──► repository ──► entiti
  └──► DTOs, entiti ──────────────────┘
 ```
 
-- **entiti/**: EF entity classes (`User`, `Product`, `Category`, `Order`, `OrderItem`), namespace `entiti`.
-- **repository/**: `my_shopContext` plus one `I…Repository`/`…Repository` pair per aggregate. Repositories talk to EF directly and return entities.
-- **service/**: `I…Service`/`…Service` pairs, mostly thin pass-throughs to repositories. `PasswordService` scores passwords with `zxcvbn-core` (0 to 4).
-- **DTOs/**: C# `record` types used at the API boundary, named `Dto<Entity><Purpose>` (e.g. `DtoOrderForCreate`, `DtoOrderPresentation`). Validation uses data annotations on record parameters.
-- **api/**: controllers (namespace `Controllers`, route `api/[controller]`), `Program.cs` for DI, and `AutoMapper.cs`, the single AutoMapper `Profile` that maps entities to and from DTOs.
+| Project | Contains |
+|---|---|
+| `entiti/` | EF entity classes: `User`, `Product`, `Category`, `Order`, `OrderItem` |
+| `repository/` | `my_shopContext`, plus one `I…Repository` / `…Repository` pair per aggregate. Uses EF directly and returns entities. |
+| `service/` | `I…Service` / `…Service` pairs, mostly thin pass-throughs to repositories. `PasswordService` scores passwords from 0 to 4 with `zxcvbn-core`. |
+| `DTOs/` | Positional `record` types for the API boundary, named `Dto<Entity><Purpose>` (for example `DtoOrderForCreate`, `DtoOrderPresentation`), validated with data annotations |
+| `api/` | Controllers (namespace `Controllers`, route `api/[controller]`), DI setup in `Program.cs`, and the single AutoMapper profile in `AutoMapper.cs` |
 
-Adding an endpoint for a new entity usually touches all five projects: entity + `DbSet`, repository interface/impl, service interface/impl, DTO records, a mapping in `api/AutoMapper.cs`, the `AddScoped` registrations in `api/Program.cs`, and the controller.
+### Things that span several files
 
-### Things that matter across files
-
-- **Controllers take DTOs and map them to entities with `IMapper`** before calling services; services and repositories only see entities. Every new DTO↔entity pair needs a `CreateMap` in `api/AutoMapper.cs` or mapping fails at runtime.
-- **Navigation properties are loaded through `AutoInclude()`** in `my_shopContext.OnModelCreating` (Order→User, Order→OrderItems, OrderItem→Product, Product→Category), not through `.Include()` in repositories. Keep this in mind when adding queries or new navigations.
-- Table and column names are mapped explicitly in `OnModelCreating` (e.g. `order`, `order_item`, `user_id`, `category_id`). `my_shopContext.cs` carries an "auto-generated" header but has been hand-edited, so regenerating it with EF Core Power Tools would overwrite those changes.
-- `DbContext` is registered with `ServiceLifetime.Transient`; repositories and services are `Scoped`.
-- Password strength is checked in `UsersController` (create and update reject a score below 3), and the front end also calls `POST api/passwords` for live feedback.
-- Some names are misspelled and must be kept consistent: the project/namespace `entiti`, and `ICategoryRepositpry`/`CategoryRepositpry`.
+- **Controllers map DTOs to entities with `IMapper`** before calling services, so services and repositories only ever see entities. Every DTO and entity pair needs a `CreateMap` in `api/AutoMapper.cs`, or the mapping fails at runtime.
+- **Related data is loaded with `AutoInclude()`** in `my_shopContext.OnModelCreating` (Order→User, Order→OrderItems, OrderItem→Product, Product→Category). Repositories don't use `.Include()`, and any query on these entities loads the related data automatically.
+- **Table and column names are mapped by hand** in `OnModelCreating`, because the database uses snake_case (`order`, `order_item`, `user_id`). The file says "auto-generated" but has been edited by hand. **Never regenerate it** with EF Core Power Tools.
+- The **DbContext is `Transient`**. Repositories and services are `Scoped`. A new repository or service needs an `AddScoped` line in `Program.cs`.
+- **Password strength** is checked in `UsersController`: create and update reject a score below 3. The front end also calls `POST api/passwords` for live feedback while the user types.
+- **Misspelled names are part of the code**: the `entiti` project and namespace, and `ICategoryRepositpry` / `CategoryRepositpry`. Use them exactly as they are spelled.
 
 ### Front end
 
-`api/wwwroot` is a static HTML/JS front end served by `UseStaticFiles` (`Home.html` for register/login via `reg&log.js`, `Update.html` via `update.js`, product images under `Images/` with Hebrew file names). It calls the API with relative paths such as `api/Users` and `api/Users/login`.
+`api/wwwroot` holds plain HTML and JavaScript pages with no build step, served by `UseStaticFiles`:
+- `Home.html` with `reg&log.js` handles registration and login.
+- `Update.html` with `update.js` handles updating a user.
+- Product images are in `Images/` with Hebrew file names.
+
+The pages call the API with relative URLs (`api/Users`, `api/Users/login`, `api/passwords`), so **renaming a route breaks them** unless the matching `fetch` call is updated in the same change.
 
 ### Logging
 
-`api/nlog.config` defines a JSON file target (`c:\temp\logger-*.json`) and an email target for errors, but NLog is **not wired up**: the NLog packages are not referenced and `builder.Host.UseNLog()` is commented out in `Program.cs`.
+`api/nlog.config` defines two targets: a JSON log file (`c:\temp\logger-*.json`) and an email for errors. The SMTP password is read from the `NLOG_SMTP_PASSWORD` environment variable and must never be written into the file. NLog is **not wired up yet**: the NLog packages aren't referenced, and `builder.Host.UseNLog()` is commented out in `Program.cs`.
+
+## Claude configuration
+
+- `.claude/rules/clean-code.md`: C# naming and clean-code standards, loaded for all work.
+- `.claude/rules/rest-api.md`: REST standards (routes, methods, status codes, `ProblemDetails`, versioning), loaded for `api/` and `DTOs/`. It also lists where the existing code doesn't follow them yet.
+- `.claude/skills/add-endpoint/`: step-by-step workflow for adding an endpoint through every layer.

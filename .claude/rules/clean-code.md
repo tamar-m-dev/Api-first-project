@@ -1,0 +1,27 @@
+# Clean Code Standards
+
+- **Meaningful names, following the C# naming conventions:**
+  - **PascalCase** for namespaces, classes, records, structs, enums, methods, properties, events and public fields: `OrderService`, `GetOrderByIdAsync`, `TotalPrice`.
+  - **Interfaces** start with `I` and use PascalCase: `IOrderService`, `IProductRepository`.
+  - **camelCase** for local variables and method parameters: `orderId`, `createdOrder`.
+  - **`_camelCase`** for private fields: `_orderService`, `_mapper`. Mark injected dependencies `private readonly`.
+  - **Constants** use PascalCase: `MinPasswordScore`, not `MIN_PASSWORD_SCORE`.
+  - **Async methods** end with `Async`: `CreateOrderAsync`.
+  - **Booleans** read as a yes/no question: `isActive`, `hasItems`, `CanDelete`.
+  - **Methods are verbs**, and classes and properties are nouns: `CalculateTotal()`, `OrderItem`.
+  - **Generic type parameters** start with `T`: `T`, `TEntity`.
+  - **No abbreviations or one-letter names** (`PS`, `u`, `x`), except a loop index `i` or a short lambda such as `o => o.Id == id`. Spell words in full and correctly. A name must also say what something really is, so don't call a repository `userData`.
+  - **Keep existing names that break these conventions**, such as `entiti`, `CategoryRepositpry` and methods without `Async`, unless the user asks for a rename. A rename must update every reference in the same change.
+- **Small, single-purpose methods.** A controller action handles HTTP: it binds input, maps, calls one service method and picks the status code. Business rules go in services and data access goes in repositories, so no layer does another layer's job.
+- **No duplicated code.** Put repeated logic, such as the password-strength check used by both user create and user update, in one service method. Don't copy it between actions.
+- **Consistent formatting.** Use file-scoped or block namespaces the same way the surrounding file does.
+- **Comments only where needed.** Explain *why*, not *what*. Remove scaffold comments such as `// GET api/<OrderController>/5` when you edit a controller.
+- **Use `async`/`await` all the way down.** All I/O (database, HTTP, files) is async: controller actions return `Task<ActionResult<T>>`, and services and repositories return `Task`/`Task<T>`. Never block with `.Result`, `.Wait()` or `.GetAwaiter().GetResult()`, never use `async void`, and use the async EF methods (`ToListAsync`, `FirstOrDefaultAsync`, `SaveChangesAsync`).
+- **Rely only on dependency injection.** Get services, repositories, `IMapper` and the DbContext through the constructor. Never create them with `new` inside a controller or service (`new UserService(...)`, `new my_shopContext()`). Program against the interface (`IUserService`), and register every new implementation in `api/Program.cs`.
+- **Use nullable reference types.** Nullable is enabled in the projects. Mark anything that can be missing with `?`, for example `Task<User?> GetUserByIdAsync(int id)`, and check for `null` before using it. Don't hide warnings with `!` unless the value is guaranteed. The EF-generated files (`entiti/*.cs`, `my_shopContext.cs`) use `#nullable disable`, so leave them as they are.
+- **Use DTOs at the API boundary.** Controllers accept and return DTO records only, never entities. Map between them with `IMapper`. Use separate DTOs for input (`DtoXForCreate`, `DtoXForUpdate`) and output (`DtoXPresentation`), and never return passwords.
+- **Proper error handling.**
+  - Validate input with data annotations on the DTOs (`[ApiController]` returns 400 automatically).
+  - Return `null` from services and repositories when something is not found, and turn that into 404 in the controller.
+  - **Never swallow exceptions in controllers.** No `catch (Exception)`, no bare `catch`, and no `try/catch` used for control flow. Catch only a specific exception you can actually handle and turn into a meaningful response.
+  - Let unexpected exceptions reach a global handler that returns 500. Never leak exception details or stack traces to the client.
