@@ -2,6 +2,6 @@
 {
     public interface IPasswordService
     {
-        Task<int> CheckPassword(string password);
+        Task<int> CheckPassword(string? password);
     }
 }
