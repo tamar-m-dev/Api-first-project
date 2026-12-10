@@ -4,4 +4,5 @@
   <Project Path="entiti/entiti.csproj" />
   <Project Path="repository/repository.csproj" />
   <Project Path="service/service.csproj" />
+  <Project Path="Tests/Tests.csproj" Id="db419916-0266-4acc-8e35-af68d8375b77" />
 </Solution>
