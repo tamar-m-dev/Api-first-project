@@ -46,39 +46,8 @@ public class UserRepositoryTests
         Assert.Null(result);
     }
 
-    [Fact]
-    public async Task LoginUser_CorrectEmailAndPassword_ReturnsMatchingUser()
-    {
-        var stored = new User { Id = 2, Email = "a@example.com", Password = "Secret!123" };
-        _contextMock.Setup(c => c.Users).ReturnsDbSet([new User { Id = 1, Email = "b@example.com", Password = "x" }, stored]);
-
-        User result = await _userRepository.LoginUser(new User { Email = "a@example.com", Password = "Secret!123" });
-
-        Assert.Same(stored, result);
-    }
-
-    [Theory]
-    [InlineData("a@example.com", "wrong")]
-    [InlineData("other@example.com", "Secret!123")]
-    [InlineData("", "")]
-    public async Task LoginUser_WrongEmailOrPassword_ReturnsNull(string email, string password)
-    {
-        _contextMock.Setup(c => c.Users).ReturnsDbSet([new User { Id = 2, Email = "a@example.com", Password = "Secret!123" }]);
-
-        User result = await _userRepository.LoginUser(new User { Email = email, Password = password });
-
-        Assert.Null(result);
-    }
-
-    [Fact]
-    public async Task LoginUser_NoUsersInDatabase_ReturnsNull()
-    {
-        _contextMock.Setup(c => c.Users).ReturnsDbSet([]);
-
-        User result = await _userRepository.LoginUser(new User { Email = "a@example.com", Password = "x" });
-
-        Assert.Null(result);
-    }
+    // LoginUser is not unit-tested here: it compares the password with EF.Functions.Collate,
+    // which only SQL Server can run. It is covered by Repositories/Integration/UserRepositoryIntegrationTests.
 
     [Fact]
     public async Task CreateUser_AddsUserSavesOnceAndReturnsSameInstance()

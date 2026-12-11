@@ -22,9 +22,15 @@ namespace repository
             return user;
         }
 
+        // The database collation (Hebrew_CI_AS) is case-insensitive, so the password comparison
+        // forces a case-sensitive collation. The email stays case-insensitive on purpose.
+        private const string CaseSensitiveCollation = "Hebrew_CS_AS";
+
         public async Task<User> LoginUser(User logUser)
         {
-            return await _context.Users.FirstOrDefaultAsync(u => u.Email == logUser.Email && u.Password == logUser.Password);
+            return await _context.Users.FirstOrDefaultAsync(u =>
+                u.Email == logUser.Email &&
+                EF.Functions.Collate(u.Password, CaseSensitiveCollation) == logUser.Password);
         }
 
         public async Task ChangeUser(User user)
