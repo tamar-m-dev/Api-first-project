@@ -18,10 +18,10 @@ In Development, Swagger UI is at `/swagger` and the OpenAPI document is at `/ope
 
 ### Database
 
-- The API needs a SQL Server database named `my_shop`. The connection string `DefaultConnection` in `api/appsettings.json` points at a machine name and uses Integrated Security, so it has to be changed on any other computer.
+- The API needs a SQL Server database named `my_shop`. The connection string is **only in `.env`** in the project root, as `ConnectionStrings__DefaultConnection` (not in `appsettings.json`). `Program.cs` loads `.env` with `DotNetEnv` (`Env.TraversePath().Load()`), and ASP.NET maps the `__` to `ConnectionStrings:DefaultConnection`. The app stops at startup with a clear error if it is missing. The integration tests read the same variable.
 - There are **no EF migrations**. The schema lives in the database, and the DbContext was reverse-engineered with EF Core Power Tools (`repository/efpt.config.json`). A schema change has to be made in SQL Server by hand.
 - `.mcp.json` runs **Data API Builder (DAB)** as an MCP server (`dab`), configured in `dab-config.json`. It exposes `User` (the `password` column is excluded), `Product`, `Category`, `Order` and `OrderItem`, all **read-only**, and the create, update and delete tools are turned off. **Use DAB only to read data. Every change to data goes through the API's controllers** (HTTP requests to the running app), so validation and business rules are applied. Field names in DAB are the database column names (lowercase, e.g. `id`, `password`), not the C# property names. New entities need an MCP reconnect (`/mcp`) to show up. To expose another table, use `dab add <Entity> --source dbo.<table> --permissions "anonymous:read"`, then run `dab validate`.
-- The DAB connection string comes from `DAB_CONNECTION_STRING` in `.env` (`@env(...)` in `dab-config.json`). `.env` is git-ignored, Claude is denied from reading it, and `.env.example` is the template to copy.
+- DAB reads the same `ConnectionStrings__DefaultConnection` variable from `.env` (`@env(...)` in `dab-config.json`), so the connection string is written once for the API, the tests and DAB. `.env` is git-ignored, Claude is denied from reading it, and `.env.example` is the template to copy.
 
 ## Architecture
 
@@ -47,7 +47,7 @@ api ──► service ──► repository ──► entiti
 - **Related data is loaded with `AutoInclude()`** in `my_shopContext.OnModelCreating` (Order→User, Order→OrderItems, OrderItem→Product, Product→Category). Repositories don't use `.Include()`, and any query on these entities loads the related data automatically.
 - **Table and column names are mapped by hand** in `OnModelCreating`, because the database uses snake_case (`order`, `order_item`, `user_id`). The file says "auto-generated" but has been edited by hand. **Never regenerate it** with EF Core Power Tools.
 - The **DbContext is `Transient`**. Repositories and services are `Scoped`. A new repository or service needs an `AddScoped` line in `Program.cs`.
-- **Password strength** is checked in `UsersController`: create and update reject a score below 3. The front end also calls `POST api/passwords` for live feedback while the user types.
+- **Password strength** is checked in `UsersController`: create and update reject a score below `PasswordPolicy:MinimumScore` from `appsettings.json` (currently 3), read through `IConfiguration`. The front end also calls `POST api/passwords` for live feedback while the user types.
 - **Misspelled names are part of the code**: the `entiti` project and namespace, and `ICategoryRepositpry` / `CategoryRepositpry`. Use them exactly as they are spelled.
 
 ### Front end

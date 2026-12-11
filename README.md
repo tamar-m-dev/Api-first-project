@@ -40,13 +40,13 @@ There are no EF migrations. The tables (`users`, `products`, `categories`, `orde
 
 ### Configure the connection string
 
-Edit `DefaultConnection` in `api/appsettings.json` so it points at your SQL Server:
+The connection string is kept only in a `.env` file in the project root (it is git-ignored). Copy `.env.example` to `.env` and set your server:
 
-```json
-"ConnectionStrings": {
-  "DefaultConnection": "Data Source=<your-server>;Initial Catalog=my_shop;Integrated Security=True;Trust Server Certificate=True"
-}
 ```
+ConnectionStrings__DefaultConnection=Data Source=<your-server>;Initial Catalog=my_shop;Integrated Security=True;Trust Server Certificate=True
+```
+
+The API, the integration tests and Data API Builder all read this one variable.
 
 ### Build and run
 
@@ -101,10 +101,7 @@ The pages in `api/wwwroot` use plain HTML and JavaScript and have no build step:
 To use it:
 
 1. Install DAB: `dotnet tool install -g Microsoft.DataApiBuilder`
-2. Create a `.env` file in the project root (it is git-ignored):
-   ```
-   DAB_CONNECTION_STRING=Server=<your-server>;Database=my_shop;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;
-   ```
+2. Make sure `.env` exists (see "Configure the connection string" above). DAB reads the same variable.
 3. Start Claude Code in the project folder and approve the `dab` MCP server.
 
 ## Logging

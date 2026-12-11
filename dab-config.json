@@ -2,7 +2,7 @@
   "$schema": "https://github.com/Azure/data-api-builder/releases/download/v2.1.7/dab.draft.schema.json",
   "data-source": {
     "database-type": "mssql",
-    "connection-string": "@env('DAB_CONNECTION_STRING')",
+    "connection-string": "@env('ConnectionStrings__DefaultConnection')",
     "options": {
       "set-session-context": false
     }

@@ -1,4 +1,4 @@
-using System.Text.Json;
+using DotNetEnv;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using repository;
@@ -6,11 +6,12 @@ using repository;
 namespace Tests.Repositories.Integration;
 
 // Builds a brand-new SQL Server database for one test, using the real my_shopContext.
-// The server comes from api/appsettings.json, but the database name is always replaced
+// The server comes from the .env file, but the database name is always replaced
 // with a unique test name, so the real my_shop database is never touched.
 public static class TestDatabase
 {
     private const string TestDatabasePrefix = "my_shop_test_";
+    private const string ConnectionStringVariable = "ConnectionStrings__DefaultConnection";
 
     public static my_shopContext CreateContext()
     {
@@ -35,9 +36,10 @@ public static class TestDatabase
 
     private static string ReadApiConnectionString()
     {
-        string settingsPath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-        using JsonDocument settings = JsonDocument.Parse(File.ReadAllText(settingsPath));
-        return settings.RootElement.GetProperty("ConnectionStrings").GetProperty("DefaultConnection").GetString()
-            ?? throw new InvalidOperationException("DefaultConnection is missing from api/appsettings.json");
+        // Same .env file as the API; TraversePath searches up from the test output folder to the project root.
+        Env.TraversePath().Load();
+        return Environment.GetEnvironmentVariable(ConnectionStringVariable)
+            ?? throw new InvalidOperationException(
+                $"{ConnectionStringVariable} is missing. Add it to the .env file in the project root (see .env.example).");
     }
 }

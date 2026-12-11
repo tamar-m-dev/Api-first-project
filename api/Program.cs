@@ -1,3 +1,4 @@
+using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
 using service;
 using repository;
@@ -7,7 +8,14 @@ namespace api
     {
         public static void Main(string[] args)
         {
+            // Loads .env (searching up from the current folder) into environment variables,
+            // so ConnectionStrings__DefaultConnection becomes ConnectionStrings:DefaultConnection.
+            Env.TraversePath().Load();
+
             var builder = WebApplication.CreateBuilder(args);
+            string connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException(
+                    "ConnectionStrings__DefaultConnection is missing. Add it to the .env file in the project root (see .env.example).");
             builder.Logging.AddFilter(
             "Microsoft.AspNetCore.StaticFiles",
             LogLevel.Debug);
@@ -18,7 +26,7 @@ namespace api
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
             builder.Services.AddOpenApi();
-            builder.Services.AddDbContext<my_shopContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")),ServiceLifetime.Transient);
+            builder.Services.AddDbContext<my_shopContext>(options => options.UseSqlServer(connectionString),ServiceLifetime.Transient);
             builder.Services.AddScoped<IUserRepository, UserRepository>();
             builder.Services.AddScoped<IUserService, UserService>();
             builder.Services.AddScoped<IPasswordService, PasswordService>();
