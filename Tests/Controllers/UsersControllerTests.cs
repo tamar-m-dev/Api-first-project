@@ -3,6 +3,8 @@ using Controllers;
 using DTOs;
 using entiti;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using service;
 
@@ -18,7 +20,17 @@ public class UsersControllerTests
 
     public UsersControllerTests()
     {
-        _usersController = new UsersController(_userServiceMock.Object, _mapperMock.Object, _passwordServiceMock.Object);
+        _usersController = CreateController(minimumScore: "3");
+    }
+
+    private UsersController CreateController(string? minimumScore)
+    {
+        var settings = new Dictionary<string, string?>();
+        if (minimumScore != null)
+            settings["PasswordPolicy:MinimumScore"] = minimumScore;
+        IConfiguration configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
+        return new UsersController(_userServiceMock.Object, _mapperMock.Object, _passwordServiceMock.Object,
+            configuration, NullLogger<UsersController>.Instance);
     }
 
     private void SetupPasswordScore(int score) =>
@@ -161,5 +173,40 @@ public class UsersControllerTests
 
         Assert.IsType<BadRequestObjectResult>(result);
         _userServiceMock.Verify(s => s.ChangeUser(It.IsAny<User>()), Times.Never);
+    }
+
+    // ---------- Minimum score comes from configuration ----------
+
+    [Fact]
+    public async Task Post_MinimumScoreFourInConfiguration_RejectsScoreThree()
+    {
+        UsersController strictController = CreateController(minimumScore: "4");
+        SetupMapForCreate(new User { Password = "Good!Pass1" });
+        SetupPasswordScore(3);
+
+        ActionResult<DtoUserPresentation> result = await strictController.Post(new DtoUserForCreate("Dana", "dana@example.com", "Good!Pass1"));
+
+        Assert.IsType<BadRequestObjectResult>(result.Result);
+        _userServiceMock.Verify(s => s.CreateUser(It.IsAny<User>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task Put_MinimumScoreOneInConfiguration_AcceptsScoreOne()
+    {
+        UsersController lenientController = CreateController(minimumScore: "1");
+        _mapperMock.Setup(m => m.Map<DtoUserForUpdate, User>(It.IsAny<DtoUserForUpdate>())).Returns(new User { Password = "abc" });
+        SetupPasswordScore(1);
+
+        ActionResult result = await lenientController.Put(7, new DtoUserForUpdate("Dana", "dana@example.com", "abc"));
+
+        Assert.IsType<NoContentResult>(result);
+    }
+
+    [Fact]
+    public void Constructor_MinimumScoreMissingFromConfiguration_Throws()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(() => CreateController(minimumScore: null));
+
+        Assert.Contains("PasswordPolicy:MinimumScore", exception.Message);
     }
 }

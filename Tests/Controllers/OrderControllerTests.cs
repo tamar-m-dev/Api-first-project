@@ -3,6 +3,7 @@ using Controllers;
 using DTOs;
 using entiti;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using service;
 
@@ -17,7 +18,7 @@ public class OrderControllerTests
 
     public OrderControllerTests()
     {
-        _orderController = new OrderController(_orderServiceMock.Object, _mapperMock.Object);
+        _orderController = new OrderController(_orderServiceMock.Object, _mapperMock.Object, NullLogger<OrderController>.Instance);
     }
 
     private static DtoOrderPresentation PresentationFor(int sum) =>

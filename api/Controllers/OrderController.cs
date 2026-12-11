@@ -12,10 +12,13 @@ namespace Controllers
     {
         IOrderService orderService;
         IMapper mapper;
-        public OrderController(IOrderService orderService, IMapper mapper)
+        private readonly ILogger<OrderController> _logger;
+
+        public OrderController(IOrderService orderService, IMapper mapper, ILogger<OrderController> logger)
         {
             this.orderService = orderService;
             this.mapper = mapper;
+            _logger = logger;
         }
         // GET api/<OrderController>/5
         [HttpGet("{id}")]
@@ -27,6 +30,7 @@ namespace Controllers
             {
                 return Ok(dtoOrder);
             }
+            _logger.LogInformation("Order {OrderId} was not found", id);
             return NotFound();
         }
         // POST api/<OrderController>
@@ -36,7 +40,12 @@ namespace Controllers
             Order order = mapper.Map<DtoOrderForCreate, Order>(dtoOrder);
             Order createOrder = await orderService.CreateOrder(order);
             if (createOrder == null)
+            {
+                _logger.LogWarning("Order for user {UserId} could not be created", dtoOrder.UserId);
                 return BadRequest("the order could not be created");
+            }
+            _logger.LogInformation("Order {OrderId} created for user {UserId} with sum {Sum}",
+                createOrder.Id, createOrder.UserId, createOrder.Sum);
             DtoOrderPresentation dtoOrderPresentation = mapper.Map<Order, DtoOrderPresentation>(createOrder);
             return CreatedAtAction(nameof(Get), new { id = createOrder.Id }, dtoOrderPresentation);
         }
