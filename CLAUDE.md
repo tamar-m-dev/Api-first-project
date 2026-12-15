@@ -27,6 +27,7 @@ dotnet test --filter "FullyQualifiedName~UserRepositoryTests" # one class
 - `Repositories/Unit/`: `my_shopContext` is mocked and filled separately in every test. SQL-only code (such as `EF.Functions.Collate` in `LoginUser`) can't run here.
 - `Repositories/Integration/`: each test creates its own database `my_shop_test_<guid>` on the server from `.env` (`TestDatabase.cs`), using the real `my_shopContext`, and deletes it in `Dispose`. The real `my_shop` database is never touched.
 - Test names follow `MethodName_Scenario_ExpectedBehavior`, one behaviour per test (see the `csharp-xunit` skill).
+- **Never change tests without asking first.** When you change production code and a test fails or needs updating, stop and tell the user which test and why. Fixing the code is fine; editing `my_shop.Tests/` is the user's decision. The `protect_tests` hook blocks such edits anyway, so don't look for a way around it.
 
 In Development, Swagger UI is at `/swagger` and the OpenAPI document is at `/openapi/v1.json`. The launch profiles open `home.html` from `wwwroot`.
 
@@ -82,3 +83,5 @@ The pages call the API with relative URLs (`api/Users`, `api/Users/login`, `api/
 - `.claude/rules/clean-code.md`: C# naming and clean-code standards, loaded for all work.
 - `.claude/rules/rest-api.md`: REST standards (routes, methods, status codes, `ProblemDetails`, versioning), loaded for `api/` and `DTOs/`. It also lists where the existing code doesn't follow them yet.
 - `.claude/skills/add-endpoint/`: step-by-step workflow for adding an endpoint through every layer.
+- `.claude/skills/csharp-xunit/`: xUnit testing guidelines used by `my_shop.Tests`.
+- `.claude/hooks/protect_tests.py`: a `PreToolUse` hook, registered in `settings.json`, that denies any Edit/Write or file-changing shell command on `my_shop.Tests/`. It uses `deny` rather than `ask` because the VS Code session doesn't show the `ask` prompt. To let an approved test change through, the user makes it or switches the hook off in `/hooks`.

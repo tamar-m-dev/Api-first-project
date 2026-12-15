@@ -67,5 +67,18 @@
       "mcp__dab__execute_entity"
     ]
   },
-  "enabledMcpjsonServers": ["dab"]
+  "enabledMcpjsonServers": ["dab"],
+  "hooks": {
+  "PreToolUse": [
+    {
+      "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect_tests.py\""
+        }
+      ]
+    }
+  ]
+}
 }
