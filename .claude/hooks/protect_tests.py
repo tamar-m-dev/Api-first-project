@@ -25,8 +25,11 @@ WRITE_PATTERNS = [
     r"\b(python|python3|py|node|perl|ruby)\b",
     r"\b(Set-Content|Add-Content|Out-File|Remove-Item|Move-Item|Copy-Item|New-Item|Rename-Item)\b",
     r"\bdotnet\s+(new|add|remove|format)\b",
-    r"(?<![<>=!])>{1,2}(?!=)",
 ]
+
+# A redirect counts only when it writes into the test folder, so text such as
+# "<name@example.com>" in a commit message is not mistaken for one.
+REDIRECT_INTO_TESTS = r"(?<![<>=!-])>{1,2}\s*['\"]?[^\s'\"|;&]*my_shop\.tests"
 
 DENY_REASON = (
     "Changing files in my_shop.Tests is blocked by the protect_tests hook. "
@@ -48,6 +51,8 @@ def shell_command_changes_tests(tool_input: dict) -> bool:
     command = tool_input.get("command", "")
     if not mentions_test_folder(command):
         return False
+    if re.search(REDIRECT_INTO_TESTS, command.replace("\\", "/"), re.IGNORECASE):
+        return True
     return any(re.search(pattern, command, re.IGNORECASE) for pattern in WRITE_PATTERNS)
 
 
