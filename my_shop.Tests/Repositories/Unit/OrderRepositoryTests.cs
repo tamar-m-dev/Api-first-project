@@ -3,8 +3,9 @@ using Moq;
 using Moq.EntityFrameworkCore;
 using repository;
 
-namespace Tests.Repositories.Unit;
+namespace my_shop.Tests.Repositories.Unit;
 
+[Trait("Category", "Unit")]
 public class OrderRepositoryTests
 {
     // xUnit creates a new instance of this class for every test, so each test gets a fresh, empty mock.
@@ -62,7 +63,7 @@ public class OrderRepositoryTests
     }
 
     [Fact]
-    public async Task CreateOrder_AddsOrderAndSavesOnce()
+    public async Task CreateOrder_ValidOrder_AddsOrderToSet()
     {
         _contextMock.Setup(c => c.Orders).ReturnsDbSet([]);
         var newOrder = new Order { UserId = 1, Sum = 0 };
@@ -70,11 +71,20 @@ public class OrderRepositoryTests
         await _orderRepository.CreateOrder(newOrder);
 
         Mock.Get(_contextMock.Object.Orders).Verify(s => s.Add(newOrder), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateOrder_ValidOrder_SavesChangesOnce()
+    {
+        _contextMock.Setup(c => c.Orders).ReturnsDbSet([]);
+
+        await _orderRepository.CreateOrder(new Order { UserId = 1, Sum = 0 });
+
         _contextMock.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
-    public async Task CreateOrder_ReReadsTheSavedOrderById()
+    public async Task CreateOrder_OrderSaved_ReturnsOrderReReadById()
     {
         var savedOrder = new Order { Id = 20, UserId = 1, Sum = 118 };
         _contextMock.Setup(c => c.Orders).ReturnsDbSet([savedOrder]);

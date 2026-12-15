@@ -1,8 +1,9 @@
 using entiti;
 using repository;
 
-namespace Tests.Repositories.Integration;
+namespace my_shop.Tests.Repositories.Integration;
 
+[Trait("Category", "Integration")]
 public class CategoryRepositoryIntegrationTests : IDisposable
 {
     // xUnit runs the constructor and Dispose around every test, so each test gets its own new database.
@@ -26,7 +27,7 @@ public class CategoryRepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task GetCategories_ReturnsEverySavedCategoryWithGeneratedIds()
+    public async Task GetCategories_SavedCategories_ReturnsAllWithGeneratedIds()
     {
         _context.Categories.AddRange(new Category { Name = "יין לבן" }, new Category { Name = "יין רוזה" });
         await _context.SaveChangesAsync();
@@ -63,7 +64,7 @@ public class CategoryRepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task GetCategories_DoesNotLoadProducts()
+    public async Task GetCategories_CategoryWithProducts_DoesNotLoadProducts()
     {
         var category = new Category { Name = "יין לבן" };
         _context.Products.Add(new Product { Name = "מוסקטו", Price = 37, Description = "מתוק", Image = "a.jpg", Category = category });

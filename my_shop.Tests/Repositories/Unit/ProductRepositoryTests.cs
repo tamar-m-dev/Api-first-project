@@ -3,8 +3,9 @@ using Moq;
 using Moq.EntityFrameworkCore;
 using repository;
 
-namespace Tests.Repositories.Unit;
+namespace my_shop.Tests.Repositories.Unit;
 
+[Trait("Category", "Unit")]
 public class ProductRepositoryTests
 {
     // xUnit creates a new instance of this class for every test, so each test gets a fresh, empty mock.
@@ -65,16 +66,16 @@ public class ProductRepositoryTests
         Assert.Equal(0, total);
     }
 
-    [Fact]
-    public async Task GetProducts_ZeroMeansNoPriceLimit()
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(0, 10000)]
+    public async Task GetProducts_ZeroPriceBound_MeansNoLimitOnThatSide(int minPrice, int maxPrice)
     {
         _contextMock.Setup(c => c.Products).ReturnsDbSet([NewProduct(1, 5), NewProduct(2, 5000)]);
 
-        var (_, totalWithoutMax) = await _productRepository.GetProducts(null, 1, 0, [], 1, 10);
-        var (_, totalWithoutMin) = await _productRepository.GetProducts(null, 0, 10000, [], 1, 10);
+        var (_, total) = await _productRepository.GetProducts(null, minPrice, maxPrice, [], 1, 10);
 
-        Assert.Equal(2, totalWithoutMax);
-        Assert.Equal(2, totalWithoutMin);
+        Assert.Equal(2, total);
     }
 
     [Fact]

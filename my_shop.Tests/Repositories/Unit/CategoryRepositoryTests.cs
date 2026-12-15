@@ -3,8 +3,9 @@ using Moq;
 using Moq.EntityFrameworkCore;
 using repository;
 
-namespace Tests.Repositories.Unit;
+namespace my_shop.Tests.Repositories.Unit;
 
+[Trait("Category", "Unit")]
 public class CategoryRepositoryTests
 {
     // xUnit creates a new instance of this class for every test, so each test gets a fresh, empty mock.
@@ -60,7 +61,7 @@ public class CategoryRepositoryTests
     }
 
     [Fact]
-    public async Task GetCategories_ReturnsANewListEachCall()
+    public async Task GetCategories_CalledTwice_ReturnsANewListEachTime()
     {
         _contextMock.Setup(c => c.Categories).ReturnsDbSet([new Category { Id = 1, Name = "יין לבן" }]);
 

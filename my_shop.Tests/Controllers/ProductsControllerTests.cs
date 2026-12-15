@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using service;
 
-namespace Tests.Controllers;
+namespace my_shop.Tests.Controllers;
 
+[Trait("Category", "Unit")]
 public class ProductsControllerTests
 {
     // xUnit creates a new instance of this class for every test, so each test gets fresh mocks.
@@ -65,7 +66,7 @@ public class ProductsControllerTests
     }
 
     [Fact]
-    public async Task Get_PassesEveryQueryParameterToServiceUnchanged()
+    public async Task Get_AllQueryParameters_PassedToServiceUnchanged()
     {
         int[] categoryIds = [1, 3];
         SetupService([], 0);

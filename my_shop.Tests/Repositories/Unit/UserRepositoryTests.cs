@@ -3,8 +3,9 @@ using Moq;
 using Moq.EntityFrameworkCore;
 using repository;
 
-namespace Tests.Repositories.Unit;
+namespace my_shop.Tests.Repositories.Unit;
 
+[Trait("Category", "Unit")]
 public class UserRepositoryTests
 {
     // xUnit creates a new instance of this class for every test, so each test gets a fresh, empty mock.
@@ -50,20 +51,39 @@ public class UserRepositoryTests
     // which only SQL Server can run. It is covered by Repositories/Integration/UserRepositoryIntegrationTests.
 
     [Fact]
-    public async Task CreateUser_AddsUserSavesOnceAndReturnsSameInstance()
+    public async Task CreateUser_NewUser_AddsUserToSet()
+    {
+        _contextMock.Setup(c => c.Users).ReturnsDbSet([]);
+        var newUser = new User { Name = "New", Email = "new@example.com", Password = "x" };
+
+        await _userRepository.CreateUser(newUser);
+
+        Mock.Get(_contextMock.Object.Users).Verify(s => s.AddAsync(newUser, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateUser_NewUser_SavesChangesOnce()
+    {
+        _contextMock.Setup(c => c.Users).ReturnsDbSet([]);
+
+        await _userRepository.CreateUser(new User { Name = "New", Email = "new@example.com", Password = "x" });
+
+        _contextMock.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateUser_NewUser_ReturnsSameInstance()
     {
         _contextMock.Setup(c => c.Users).ReturnsDbSet([]);
         var newUser = new User { Name = "New", Email = "new@example.com", Password = "x" };
 
         User result = await _userRepository.CreateUser(newUser);
 
-        Mock.Get(_contextMock.Object.Users).Verify(s => s.AddAsync(newUser, It.IsAny<CancellationToken>()), Times.Once);
-        _contextMock.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
         Assert.Same(newUser, result);
     }
 
     [Fact]
-    public async Task ChangeUser_UpdatesUserAndSavesOnce()
+    public async Task ChangeUser_ExistingUser_MarksUserAsUpdated()
     {
         _contextMock.Setup(c => c.Users).ReturnsDbSet([]);
         var user = new User { Id = 3, Name = "Changed" };
@@ -71,6 +91,15 @@ public class UserRepositoryTests
         await _userRepository.ChangeUser(user);
 
         Mock.Get(_contextMock.Object.Users).Verify(s => s.Update(user), Times.Once);
+    }
+
+    [Fact]
+    public async Task ChangeUser_ExistingUser_SavesChangesOnce()
+    {
+        _contextMock.Setup(c => c.Users).ReturnsDbSet([]);
+
+        await _userRepository.ChangeUser(new User { Id = 3, Name = "Changed" });
+
         _contextMock.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
     }
 

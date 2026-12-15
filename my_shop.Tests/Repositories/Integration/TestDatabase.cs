@@ -3,7 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using repository;
 
-namespace Tests.Repositories.Integration;
+namespace my_shop.Tests.Repositories.Integration;
 
 // Builds a brand-new SQL Server database for one test, using the real my_shopContext.
 // The server comes from the .env file, but the database name is always replaced

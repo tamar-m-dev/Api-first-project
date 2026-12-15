@@ -1,7 +1,8 @@
 using service;
 
-namespace Tests.Services;
+namespace my_shop.Tests.Services;
 
+[Trait("Category", "Unit")]
 public class PasswordServiceTests
 {
     private readonly PasswordService _passwordService = new();

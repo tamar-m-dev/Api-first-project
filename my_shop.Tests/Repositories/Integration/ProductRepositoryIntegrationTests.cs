@@ -1,8 +1,9 @@
 using entiti;
 using repository;
 
-namespace Tests.Repositories.Integration;
+namespace my_shop.Tests.Repositories.Integration;
 
+[Trait("Category", "Integration")]
 public class ProductRepositoryIntegrationTests : IDisposable
 {
     // xUnit runs the constructor and Dispose around every test, so each test gets its own new database.
@@ -37,7 +38,7 @@ public class ProductRepositoryIntegrationTests : IDisposable
         new() { Name = name, Price = price, Description = description!, Image = $"{name}.jpg", CategoryId = category.Id };
 
     [Fact]
-    public async Task GetProducts_LoadsCategoryThroughAutoInclude()
+    public async Task GetProducts_ProductWithCategory_LoadsCategoryThroughAutoInclude()
     {
         var (white, _) = await SaveCategoriesAsync();
         await SaveProductsAsync(NewProduct("מוסקטו", 37, white));
@@ -48,7 +49,7 @@ public class ProductRepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task GetProducts_SortsByPriceInSql()
+    public async Task GetProducts_SeveralProducts_ReturnsThemSortedByPrice()
     {
         var (white, _) = await SaveCategoriesAsync();
         await SaveProductsAsync(NewProduct("C", 109, white), NewProduct("A", 37, white), NewProduct("B", 59, white));

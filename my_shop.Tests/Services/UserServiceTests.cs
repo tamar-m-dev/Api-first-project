@@ -3,8 +3,9 @@ using Moq;
 using repository;
 using service;
 
-namespace Tests.Services;
+namespace my_shop.Tests.Services;
 
+[Trait("Category", "Unit")]
 public class UserServiceTests
 {
     private readonly Mock<IUserRepository> _userRepositoryMock = new();
@@ -37,7 +38,7 @@ public class UserServiceTests
     }
 
     [Fact]
-    public async Task CreateUser_ReturnsUserCreatedByRepository()
+    public async Task CreateUser_ValidUser_ReturnsUserCreatedByRepository()
     {
         var newUser = new User { Name = "Test", Email = "test@example.com", Password = "x" };
         var savedUser = new User { Id = 7, Name = "Test", Email = "test@example.com", Password = "x" };
@@ -46,7 +47,6 @@ public class UserServiceTests
         User result = await _userService.CreateUser(newUser);
 
         Assert.Same(savedUser, result);
-        Assert.Equal(7, result.Id);
     }
 
     [Fact]
@@ -61,7 +61,7 @@ public class UserServiceTests
     }
 
     [Fact]
-    public async Task ChangeUser_CallsRepositoryExactlyOnce()
+    public async Task ChangeUser_ValidUser_CallsRepositoryOnce()
     {
         var user = new User { Id = 3, Name = "Updated" };
 

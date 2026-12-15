@@ -3,8 +3,9 @@ using Moq;
 using repository;
 using service;
 
-namespace Tests.Services;
+namespace my_shop.Tests.Services;
 
+[Trait("Category", "Unit")]
 public class ProductServiceTests
 {
     private readonly Mock<IProductRepository> _productRepositoryMock = new();

@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using service;
 
-namespace Tests.Controllers;
+namespace my_shop.Tests.Controllers;
 
+[Trait("Category", "Unit")]
 public class CategoryControllerTests
 {
     // xUnit creates a new instance of this class for every test, so each test gets fresh mocks.
@@ -73,7 +74,7 @@ public class CategoryControllerTests
     }
 
     [Fact]
-    public async Task Get_CallsServiceAndMapperExactlyOnce()
+    public async Task Get_AnyRequest_CallsServiceOnce()
     {
         _categoryServiceMock.Setup(s => s.GetCategories()).ReturnsAsync([]);
         SetupMapping([]);
@@ -81,6 +82,16 @@ public class CategoryControllerTests
         await _categoryController.Get();
 
         _categoryServiceMock.Verify(s => s.GetCategories(), Times.Once);
+    }
+
+    [Fact]
+    public async Task Get_AnyRequest_CallsMapperOnce()
+    {
+        _categoryServiceMock.Setup(s => s.GetCategories()).ReturnsAsync([]);
+        SetupMapping([]);
+
+        await _categoryController.Get();
+
         _mapperMock.Verify(m => m.Map<List<Category>, List<DtoCategoryPresentation>>(It.IsAny<List<Category>>()), Times.Once);
     }
 

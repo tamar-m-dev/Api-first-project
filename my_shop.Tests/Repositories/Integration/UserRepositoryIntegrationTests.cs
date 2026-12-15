@@ -2,8 +2,9 @@ using entiti;
 using Microsoft.EntityFrameworkCore;
 using repository;
 
-namespace Tests.Repositories.Integration;
+namespace my_shop.Tests.Repositories.Integration;
 
+[Trait("Category", "Integration")]
 public class UserRepositoryIntegrationTests : IDisposable
 {
     // xUnit runs the constructor and Dispose around every test, so each test gets its own new database.
@@ -28,16 +29,22 @@ public class UserRepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateUser_DatabaseGeneratesIdAndUserCanBeReadBack()
+    public async Task CreateUser_ValidUser_DatabaseGeneratesId()
+    {
+        User created = await _userRepository.CreateUser(new User { Name = "Dana", Email = "dana@example.com", Password = "Secret!123" });
+
+        Assert.True(created.Id > 0);
+    }
+
+    [Fact]
+    public async Task CreateUser_ValidUser_CanBeReadBackById()
     {
         User created = await _userRepository.CreateUser(new User { Name = "Dana", Email = "dana@example.com", Password = "Secret!123" });
         _context.ChangeTracker.Clear();
 
         User? fromDatabase = await _userRepository.GetUsersById(created.Id);
 
-        Assert.True(created.Id > 0);
-        Assert.NotNull(fromDatabase);
-        Assert.Equal("dana@example.com", fromDatabase.Email);
+        Assert.Equal("dana@example.com", fromDatabase?.Email);
     }
 
     [Fact]

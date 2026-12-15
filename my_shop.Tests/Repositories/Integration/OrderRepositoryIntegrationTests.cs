@@ -2,8 +2,9 @@ using entiti;
 using Microsoft.EntityFrameworkCore;
 using repository;
 
-namespace Tests.Repositories.Integration;
+namespace my_shop.Tests.Repositories.Integration;
 
+[Trait("Category", "Integration")]
 public class OrderRepositoryIntegrationTests : IDisposable
 {
     // xUnit runs the constructor and Dispose around every test, so each test gets its own new database.
@@ -27,18 +28,27 @@ public class OrderRepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateOrder_DatabaseGeneratesIdAndReturnsSavedOrder()
+    public async Task CreateOrder_ValidOrder_DatabaseGeneratesId()
     {
         User user = await SaveUserAsync();
 
         Order created = await _orderRepository.CreateOrder(new Order { UserId = user.Id, Date = new DateOnly(2026, 12, 1), Sum = 227 });
 
         Assert.True(created.Id > 0);
+    }
+
+    [Fact]
+    public async Task CreateOrder_ValidOrder_ReturnsSavedSum()
+    {
+        User user = await SaveUserAsync();
+
+        Order created = await _orderRepository.CreateOrder(new Order { UserId = user.Id, Date = new DateOnly(2026, 12, 1), Sum = 227 });
+
         Assert.Equal(227m, created.Sum);
     }
 
     [Fact]
-    public async Task CreateOrder_ReturnedOrderIncludesItsUser()
+    public async Task CreateOrder_ValidOrder_ReturnedOrderIncludesItsUser()
     {
         User user = await SaveUserAsync();
 
@@ -83,7 +93,7 @@ public class OrderRepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task GetOrderById_ResultIsNotTracked()
+    public async Task GetOrderById_OrderExists_ResultIsNotTracked()
     {
         User user = await SaveUserAsync();
         var order = new Order { UserId = user.Id, Date = new DateOnly(2026, 12, 1), Sum = 50 };

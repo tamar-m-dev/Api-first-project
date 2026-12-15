@@ -3,8 +3,9 @@ using Moq;
 using repository;
 using service;
 
-namespace Tests.Services;
+namespace my_shop.Tests.Services;
 
+[Trait("Category", "Unit")]
 public class CategoryServiceTests
 {
     private readonly Mock<ICategoryRepositpry> _categoryRepositoryMock = new();
@@ -27,7 +28,7 @@ public class CategoryServiceTests
     }
 
     [Fact]
-    public async Task GetCategories_ReturnsSameListFromRepository()
+    public async Task GetCategories_RepositoryHasCategories_ReturnsSameList()
     {
         List<Category> fromRepository = [new() { Id = 1, Name = "יין לבן" }, new() { Id = 2, Name = "יין רוזה" }];
         _categoryRepositoryMock.Setup(r => r.GetCategories()).ReturnsAsync(fromRepository);

@@ -2,9 +2,10 @@ using entiti;
 using Microsoft.EntityFrameworkCore;
 using repository;
 
-namespace Tests.Repositories.Integration;
+namespace my_shop.Tests.Repositories.Integration;
 
 // There is no OrderItem repository: order items are saved and loaded through OrderRepository.
+[Trait("Category", "Integration")]
 public class OrderItemRepositoryIntegrationTests : IDisposable
 {
     // xUnit runs the constructor and Dispose around every test, so each test gets its own new database.
@@ -48,7 +49,7 @@ public class OrderItemRepositoryIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task GetOrderById_LoadsItemsWithProductAndCategory()
+    public async Task GetOrderById_OrderWithItems_LoadsItemsWithProductAndCategory()
     {
         var (user, moscato, _) = await SaveUserAndProductsAsync();
         Order created = await _orderRepository.CreateOrder(NewOrder(user.Id, new OrderItem { ProductId = moscato.Id, Quantity = 2 }));

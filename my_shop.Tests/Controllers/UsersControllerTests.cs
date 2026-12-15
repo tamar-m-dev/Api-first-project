@@ -8,8 +8,9 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using service;
 
-namespace Tests.Controllers;
+namespace my_shop.Tests.Controllers;
 
+[Trait("Category", "Unit")]
 public class UsersControllerTests
 {
     // xUnit creates a new instance of this class for every test, so each test gets fresh mocks.

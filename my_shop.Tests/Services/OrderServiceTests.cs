@@ -3,8 +3,9 @@ using Moq;
 using repository;
 using service;
 
-namespace Tests.Services;
+namespace my_shop.Tests.Services;
 
+[Trait("Category", "Unit")]
 public class OrderServiceTests
 {
     private readonly Mock<IOrderRepository> _orderRepositoryMock = new();
@@ -36,7 +37,7 @@ public class OrderServiceTests
     }
 
     [Fact]
-    public async Task CreateOrder_ReturnsOrderWithIdFromRepository()
+    public async Task CreateOrder_ValidOrder_ReturnsOrderWithIdFromRepository()
     {
         var newOrder = new Order { UserId = 1, Sum = 227 };
         var savedOrder = new Order { Id = 11, UserId = 1, Sum = 227 };

@@ -3,8 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Moq;
 using service;
 
-namespace Tests.Controllers;
+namespace my_shop.Tests.Controllers;
 
+[Trait("Category", "Unit")]
 public class PasswordsControllerTests
 {
     // xUnit creates a new instance of this class for every test, so each test gets a fresh mock.
@@ -20,7 +21,7 @@ public class PasswordsControllerTests
     [InlineData(0)]
     [InlineData(2)]
     [InlineData(4)]
-    public async Task Post_ReturnsOkWithScoreFromService(int score)
+    public async Task Post_AnyPassword_ReturnsOkWithScoreFromService(int score)
     {
         _passwordServiceMock.Setup(p => p.CheckPassword("some password")).ReturnsAsync(score);
 
@@ -63,7 +64,7 @@ public class PasswordsControllerTests
     }
 
     [Fact]
-    public async Task Post_DoesNotReturnBadRequestForWeakPassword()
+    public async Task Post_WeakPassword_ReturnsOkNotBadRequest()
     {
         _passwordServiceMock.Setup(p => p.CheckPassword(It.IsAny<string?>())).ReturnsAsync(0);
 

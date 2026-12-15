@@ -12,7 +12,21 @@ dotnet run --project api       # run the API on http://localhost:5000
 dotnet run --project api --launch-profile https   # also serves https://localhost:7280
 ```
 
-The solution has no test project yet.
+### Tests
+
+`my_shop.Tests/` is an xUnit project (Moq, Moq.EntityFrameworkCore). Every test class has `[Trait("Category", "Unit")]` or `[Trait("Category", "Integration")]`.
+
+```bash
+dotnet test                                                   # everything
+dotnet test --filter Category=Unit                            # fast, no database needed
+dotnet test --filter Category=Integration                     # needs SQL Server and .env
+dotnet test --filter "FullyQualifiedName~UserRepositoryTests" # one class
+```
+
+- `Services/` and `Controllers/`: unit tests with the layer below mocked.
+- `Repositories/Unit/`: `my_shopContext` is mocked and filled separately in every test. SQL-only code (such as `EF.Functions.Collate` in `LoginUser`) can't run here.
+- `Repositories/Integration/`: each test creates its own database `my_shop_test_<guid>` on the server from `.env` (`TestDatabase.cs`), using the real `my_shopContext`, and deletes it in `Dispose`. The real `my_shop` database is never touched.
+- Test names follow `MethodName_Scenario_ExpectedBehavior`, one behaviour per test (see the `csharp-xunit` skill).
 
 In Development, Swagger UI is at `/swagger` and the OpenAPI document is at `/openapi/v1.json`. The launch profiles open `home.html` from `wwwroot`.
 
