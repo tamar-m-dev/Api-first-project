@@ -9,6 +9,7 @@ A layered ASP.NET Core Web API for an online wine shop. Customers can register, 
 - **AutoMapper** for mapping between entities and DTOs
 - **zxcvbn-core** for password strength scoring
 - **Swagger / OpenAPI** for API documentation
+- **NLog** for logging to a JSON file and emailing errors
 - **Data API Builder (DAB)**, optional, used as a read-only MCP server for Claude Code
 
 ## Project structure
@@ -104,6 +105,27 @@ To use it:
 2. Make sure `.env` exists (see "Configure the connection string" above). DAB reads the same variable.
 3. Start Claude Code in the project folder and approve the `dab` MCP server.
 
+## Test protection for Claude Code
+
+`.claude/hooks/protect_tests.py` is a hook that stops Claude Code from changing the tests without the user. It is registered in `.claude/settings.json` and runs before every file edit and shell command. It blocks changes to:
+
+- `my_shop.Tests/`
+- the hook itself, in `.claude/hooks/`
+- the settings files that register or turn off hooks (`.claude/settings*.json`, `~/.claude/settings*.json`)
+
+Reading and running the tests (`dotnet test`) still works. A merge or checkout that brings in changes to these files is blocked as well, so you run it yourself. To let Claude Code make an approved change, make it yourself or turn the hook off with `/hooks`.
+
+Check the hook with:
+
+```bash
+python .claude/hooks/protect_tests.py --self-test
+```
+
 ## Logging
 
-`api/nlog.config` defines a JSON file log and an email alert for errors. NLog is not enabled yet. The SMTP password is read from the `NLOG_SMTP_PASSWORD` environment variable and must never be written into the file.
+Logging uses NLog, configured in `api/nlog.config`:
+
+- `Info` and above goes to a JSON file, `c:\temp\logger-<date>.json`.
+- `Error` and above is also sent by email.
+
+The SMTP password is read from the `NLOG_SMTP_PASSWORD` environment variable, which you can add to `.env`. Never write it into `nlog.config`.
