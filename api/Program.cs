@@ -1,5 +1,6 @@
 using DotNetEnv;
 using Microsoft.EntityFrameworkCore;
+using NLog.Web;
 using service;
 using repository;
 namespace api
@@ -36,7 +37,7 @@ namespace api
             builder.Services.AddScoped<IOrderRepository, OrderRepository>();
             builder.Services.AddScoped<ICategoryRepositpry, CategoryRepositpry>();
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
-            //builder.Host.UseNLog();
+            builder.Host.UseNLog();
 
             var app = builder.Build();
 
