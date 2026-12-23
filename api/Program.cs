@@ -35,6 +35,7 @@ namespace api
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IOrderService, OrderService>();
             builder.Services.AddScoped<IOrderRepository, OrderRepository>();
+            //Typo in the names: Repositpry should be Repository (in the interface, the class and the file names)
             builder.Services.AddScoped<ICategoryRepositpry, CategoryRepositpry>();
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
             builder.Host.UseNLog();
