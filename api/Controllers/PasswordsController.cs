@@ -6,6 +6,7 @@ namespace Controllers
     [ApiController]
     public class PasswordsController : ControllerBase
     {
+        //PS is an unclear abbreviation: use a descriptive camelCase name such as passwordService (for the parameter too)
         private IPasswordService PS;
         public PasswordsController(IPasswordService PS)
         {
